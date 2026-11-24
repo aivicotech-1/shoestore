@@ -1,0 +1,10 @@
+{
+  "name": "atelia-shoe-store",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A two-page shoe catalog with WhatsApp enquiries. No dependencies or build step.",
+  "scripts": {
+    "start": "node server.cjs",
+    "check": "node --check app.js && node --check catalog.js && node --check server.cjs"
+  }
+}

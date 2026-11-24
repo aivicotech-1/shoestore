@@ -1,0 +1,23 @@
+# Local dependencies and package-manager logs
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local environment settings (keep a shareable example if added)
+.env
+.env.*
+!.env.example
+
+# Generated preview screenshots
+/previews/
+
+# Editor and operating-system files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+Desktop.ini

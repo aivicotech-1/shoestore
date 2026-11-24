@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Discover Atelia's curated shoe collection. Explore styles, find your fit, and enquire directly on WhatsApp.">
+  <meta name="theme-color" content="#30251e">
+  <title>Atelia — A little character in every step</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="catalog.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body class="home-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header header-light">
+    <a class="wordmark" href="index.html" aria-label="Atelia home">Atelia<span>THE SHOE EDIT</span></a>
+    <nav aria-label="Main navigation"><a href="index.html" aria-current="page">Home</a><a href="collection.html">The collection</a></nav>
+    <button class="contact-button" aria-label="Contact Atelia on WhatsApp" data-contact><span class="whatsapp-icon" aria-hidden="true"></span><span>Let’s talk shoes</span></button>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="room" aria-hidden="true"></div>
+      <div class="hero-content">
+        <div class="hero-copy"><p class="eyebrow">A considered collection</p><h1 id="hero-title">A little character.<br>In every <em>step.</em></h1><p>Everyday favourites. Standout pairs.<br>Find the shoes that feel like you.</p><a class="button button-cream" href="collection.html">Explore the collection</a><span class="hero-note">Find your pair. Make it yours.</span></div>
+        <div class="spatial-display" aria-label="Explore our shoe edits">
+          <div class="edit-tabs" role="tablist" aria-label="Featured shoe edits"><button role="tab" id="tab-everyday" aria-selected="true" aria-controls="edit-panel" data-edit="everyday">Everyday</button><button role="tab" id="tab-classics" aria-selected="false" aria-controls="edit-panel" tabindex="-1" data-edit="classics">The classics</button><button role="tab" id="tab-statement" aria-selected="false" aria-controls="edit-panel" tabindex="-1" data-edit="statement">Stand out</button></div>
+          <a class="editorial-window" id="edit-panel" role="tabpanel" aria-labelledby="tab-everyday" href="collection.html?category=Sneakers"><img id="editorial-image" src="https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=1100&q=85" alt="Warm sand-toned sneakers" fetchpriority="high"><div class="editorial-caption"><span class="eyebrow" id="editorial-kicker">The everyday edit</span><h2 id="editorial-title">Your next<br>go-to pair.</h2><span class="editorial-link">Discover the edit</span></div></a>
+          <a class="floating-tile tile-top" href="collection.html?category=Sneakers"><img src="https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=1100&q=85" alt="White and orange sneakers"><span>Sneakers<small>Off-duty essentials</small></span></a>
+          <a class="floating-tile tile-bottom" href="collection.html?category=Formals"><img src="https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?auto=format&fit=crop&w=1100&q=85" alt="Classic formal shoes"><span>The classics<small>A little more polished</small></span></a>
+          <span class="display-label">YOUR PERSONAL SHOE CLOSET</span>
+        </div>
+      </div>
+      <div class="hero-bottom"><span>Thoughtfully picked. Simply shopped.</span><a href="#featured">Scroll to discover <span aria-hidden="true">↓</span></a><span>ATELIA / THE SHOE EDIT</span></div>
+    </section>
+    <div class="value-strip"><span>A pair for every mood</span><span>Explore the details</span><span>Order with a conversation</span></div>
+    <section class="section featured-section" id="featured" aria-labelledby="featured-heading"><div class="section-heading"><div><p class="eyebrow">Meet your next favourites</p><h2 id="featured-heading">The featured edit<span>.</span></h2></div><a class="text-link" href="collection.html">View the whole collection</a></div><p class="sample-note">A preview of the collection · Sample products and prices</p><div class="product-grid featured-grid" id="featured-grid"></div></section>
+    <section class="shopping-story section" aria-labelledby="story-heading"><div class="story-intro"><p class="eyebrow">Less checkout. More conversation.</p><h2 id="story-heading">Your pair.<br>A message away.</h2><p>Want a closer look or a little help with sizing? Find a pair you love, then talk to us directly.</p><button class="button button-cream" data-contact>Chat with Atelia</button></div><div class="story-steps"><article><span class="step-icon" aria-hidden="true">⌕</span><div><h3>Find your favourite</h3><p>Browse the collection and narrow it down by style, size, and price.</p></div></article><article><span class="step-icon" aria-hidden="true">♡</span><div><h3>Get to know your pair</h3><p>Take a closer look at the photos, details, and available sizes.</p></div></article><article><span class="step-icon whatsapp-icon" aria-hidden="true"></span><div><h3>Let’s talk on WhatsApp</h3><p>Send the pair and size you like. Confirm availability and arrange your order with us.</p></div></article></div></section>
+  </main>
+  <footer class="site-footer"><div><a class="wordmark" href="index.html">Atelia<span>THE SHOE EDIT</span></a><p>Good shoes. Your way.</p></div><div class="footer-links"><a href="index.html">Home</a><a href="collection.html">The collection</a><button data-contact>Contact on WhatsApp</button></div><div class="footer-bottom"><span>© <span data-year></span> Atelia</span><span>A little character in every step.</span></div></footer>
+  <div id="dialog-root"></div><noscript><p class="noscript-note">Please enable JavaScript to view the shoe catalog and product details.</p></noscript>
+</body>
+</html>
