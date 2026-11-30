@@ -24,7 +24,7 @@ Preserve exact filename casing: `3.PNG`, `11.PNG`, `14.PNG`, `18.PNG`, and `25.P
 
 ## Contact and prices
 
-The store uses **+92 346 8844448** for calls and WhatsApp. Edit `store.whatsappNumber` (digits only) and `store.phoneDisplay` in `catalog.js` to update it.
+The store uses **+92 333 4407408** for calls and WhatsApp. Edit `store.whatsappNumber` (digits only) and `store.phoneDisplay` in `catalog.js` to update it.
 
 Every current product has `price: null`, displaying “Call or message for price.” Price filtering and price sorting are hidden while there are no numeric prices. They return automatically when a product has a numeric price. Unpriced products remain visible across price ranges and sort after priced products when sorting by price.
 
@@ -42,7 +42,7 @@ The hero edits use the women's athletic shoes, Nike, and Brooks listings. Update
 
 ## Design assets and hosting
 
-All shoe photos are local. The closet background still loads from the supplied online Higgs/CloudFront reference. Google Fonts serves Fraunces and DM Sans, with system-font fallbacks.
+The studio theme uses cool grey surfaces, smoked-glass panels, white highlights, and a daylight city-loft background from the supplied VELL reference. All shoe photos are local; the loft background loads from the online Higgs/CloudFront reference. Google Fonts serves Figtree for text and Syne for the wordmark, with system-font fallbacks.
 
 On Vercel choose **Other**, leave build and install commands empty, and use `.` as the output directory. Include `assets/images/` when pushing to GitHub. No backend, database, payment processing, or admin dashboard is included.
 

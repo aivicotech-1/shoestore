@@ -4,7 +4,7 @@
    A null price means customers should call or message for a quote.
    The catalog contains the store’s actual shoe listings. */
 window.ATELIA = {
-  store: { name: 'Atelia', whatsappNumber: '923468844448', phoneDisplay: '+92 346 8844448', currency: 'PKR', locale: 'en-PK', demo: false },
+  store: { name: 'Atelia', whatsappNumber: '923334407408', phoneDisplay: '+92 333 4407408', currency: 'PKR', locale: 'en-PK', demo: false },
   products: [
     {
       id: 'womens-athletic-running-shoes',
