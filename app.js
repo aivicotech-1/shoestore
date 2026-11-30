@@ -4,6 +4,10 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const money = amount => new Intl.NumberFormat(store.locale, { style: 'currency', currency: store.currency, maximumFractionDigits: 0 }).format(amount);
+  const hasPrice = product => Number.isFinite(product.price);
+  const priceLabel = product => hasPrice(product) ? money(product.price) : 'Call or message for price';
+  const isDemo = product => product.demo ?? store.demo;
+  const phone = String(store.whatsappNumber || '').replace(/[\s+()-]/g, '');
   const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   const maxPrice = Math.max(500, Math.ceil(Math.max(...products.map(p => p.price), 0) / 500) * 500);
   const categories = ['All shoes', ...new Set(products.map(p => p.category))];
@@ -31,13 +35,14 @@
     if (!/^[1-9]\d{7,14}$/.test(number)) { contactDialog.showModal(); return; }
     const productUrl = new URL('collection.html', location.href);
     if (product) productUrl.searchParams.set('product', product.id);
-    const message = product ? `Hello ${store.name}! I'm interested in ${product.name} (${product.id}).\nSize: EU ${size}\nColour: ${product.color}\nListed price: ${money(product.price)}\nPlease confirm availability and ordering details.${/^https?:$/.test(location.protocol) && !['localhost', '127.0.0.1'].includes(location.hostname) ? '\n' + productUrl.href : ''}` : `Hello ${store.name}! I'd like to know more about your shoe collection.`;
+    const message = product ? `Hello ${store.name}! I'm interested in ${product.name} (${product.id}).\nSize: ${size ? 'EU ' + size : product.sizeLabel || 'Please confirm available sizes'}\nColour: ${product.color}\n${hasPrice(product) ? 'Listed price: ' + money(product.price) : 'Please share the price.'}\nPlease confirm availability and ordering details.${/^https?:$/.test(location.protocol) && !['localhost', '127.0.0.1'].includes(location.hostname) ? '\n' + productUrl.href : ''}` : `Hello ${store.name}! I'd like to know more about your shoe collection.`;
     window.open(`https://wa.me/${number}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   }
   $$('[data-contact]').forEach(button => button.addEventListener('click', () => contact()));
+  $$('[data-call]').forEach(link => { link.href = `tel:+${phone}`; link.textContent = `Call ${store.phoneDisplay || '+' + phone}`; });
 
   function card(product) {
-    return `<article class="product-card"><button class="product-image-button" data-product="${escape(product.id)}" aria-label="View ${escape(product.name)}"><img src="${escape(product.image)}" alt="${escape(product.name + ' in ' + product.color)}" loading="lazy" width="600" height="675"><span class="product-badge">${escape(product.available ? product.badge : 'Currently unavailable')}</span><span class="view-product">Take a closer look</span></button><div class="product-meta"><span>${escape(product.category)}</span><span>${escape(product.color)}</span></div><h3><button data-product="${escape(product.id)}">${escape(product.name)}</button></h3><p class="product-price">${escape(money(product.price))}</p><p class="product-sizes">${product.available ? 'EU ' + product.sizes.join(' · ') : 'Out of stock'}</p></article>`;
+    return `<article class="product-card${product.imageFit === 'contain' ? ' product-contain' : ''}"><button class="product-image-button" data-product="${escape(product.id)}" aria-label="View ${escape(product.name)}"><img src="${escape(product.image)}" alt="${escape(product.name + ' in ' + product.color)}" loading="lazy" width="600" height="675"><span class="product-badge">${escape(isDemo(product) ? 'Sample · ' + product.badge : product.available ? product.badge : 'Currently unavailable')}</span><span class="view-product">Take a closer look</span></button><div class="product-meta"><span>${escape(product.category)}</span><span>${escape(product.color)}</span></div><h3><button data-product="${escape(product.id)}">${escape(product.name)}</button></h3><p class="product-price">${escape(priceLabel(product))}</p><p class="product-sizes">${product.available ? escape(product.sizes.length ? 'EU ' + product.sizes.join(' · ') : product.sizeLabel || 'Contact us for sizes') : 'Out of stock'}</p></article>`;
   }
   function bindProducts(root) {
     $$('[data-product]', root).forEach(button => button.addEventListener('click', () => openProduct(button.dataset.product)));
@@ -52,13 +57,13 @@
     if (!product) return;
     let selectedSize = null;
     const images = product.images?.length ? product.images : [product.image];
-    $('#product-content').innerHTML = `<div class="product-dialog-layout"><div class="gallery"><button class="gallery-main" id="gallery-main" aria-label="Zoom product photo" aria-pressed="false"><img id="main-product-image" src="${escape(images[0])}" alt="${escape(product.name)} — photo 1"></button><p class="gallery-hint">Click photo to zoom · ${images.length} ${images.length === 1 ? 'photo' : 'photos'}</p><div class="gallery-thumbnails">${images.map((src, i) => `<button aria-label="View photo ${i + 1}" aria-pressed="${i === 0}" data-image="${i}"><img src="${escape(src)}" alt="${escape(product.name)} photo ${i + 1}"></button>`).join('')}</div></div><div class="product-info"><p class="eyebrow">${escape(product.category)} / ${escape(product.badge)}</p><h2 id="product-title">${escape(product.name)}</h2><p class="detail-price">${escape(money(product.price))}</p>${store.demo ? '<p class="dialog-demo-note">Sample product · Confirm all details before ordering.</p>' : ''}<p class="detail-description">${escape(product.description)}</p><p class="detail-color">Colour: <strong>${escape(product.color)}</strong></p><fieldset class="size-picker"><legend>${product.available ? 'Choose your size' : 'Sizes for this style'} · EU</legend><div class="size-options">${product.sizes.map(size => `<button type="button" aria-pressed="false" aria-label="EU size ${size}" data-size="${size}" ${!product.available ? 'disabled' : ''}>${size}</button>`).join('')}</div></fieldset><p class="size-error" id="size-error" role="status" aria-live="polite"></p><button class="button button-dark product-order" id="product-order" ${!product.available ? 'disabled' : ''}><span class="whatsapp-icon" aria-hidden="true"></span>${product.available ? 'Enquire on WhatsApp' : 'Currently unavailable'}</button><p class="ordering-note">${store.whatsappNumber ? 'A conversation starts your order. Confirm price, stock, and delivery with us.' : 'WhatsApp ordering will be available once our contact number is added.'}</p><details><summary>The details</summary><ul>${product.details.map(detail => `<li>${escape(detail)}</li>`).join('')}</ul></details><details><summary>Looking after your pair</summary><p>${escape(product.care)}</p></details></div></div>`;
+    $('#product-content').innerHTML = `<div class="product-dialog-layout${product.imageFit === 'contain' ? ' product-contain' : ''}"><div class="gallery"><button class="gallery-main" id="gallery-main" aria-label="Zoom product photo" aria-pressed="false"><img id="main-product-image" src="${escape(images[0])}" alt="${escape(product.imageAlts?.[0] || product.name + ' — photo 1')}"></button><p class="gallery-hint">Click photo to zoom · ${images.length} ${images.length === 1 ? 'photo' : 'photos'}</p><div class="gallery-thumbnails">${images.map((src, i) => `<button aria-label="View photo ${i + 1}" aria-pressed="${i === 0}" data-image="${i}"><img src="${escape(src)}" alt="${escape(product.imageAlts?.[i] || product.name + ' photo ' + (i + 1))}"></button>`).join('')}</div></div><div class="product-info"><p class="eyebrow">${escape(product.category)} / ${escape(product.badge)}</p><h2 id="product-title">${escape(product.name)}</h2><p class="detail-price">${escape(priceLabel(product))}</p>${isDemo(product) ? '<p class="dialog-demo-note">Sample product · Confirm all details before ordering.</p>' : ''}<p class="detail-description">${escape(product.description)}</p><p class="detail-color">Colour: <strong>${escape(product.color)}</strong></p><fieldset class="size-picker"><legend>${product.sizes.length ? (product.available ? 'Choose your size · EU' : 'Sizes for this style · EU') : 'Size on label'}</legend><div class="size-options">${product.sizes.map(size => `<button type="button" aria-pressed="false" aria-label="EU size ${size}" data-size="${size}" ${!product.available ? 'disabled' : ''}>${size}</button>`).join('')}</div>${!product.sizes.length ? '<p class="detail-color">' + escape(product.sizeLabel || 'Contact us for sizes') + '</p>' : ''}</fieldset><p class="size-error" id="size-error" role="status" aria-live="polite"></p><button class="button button-dark product-order" id="product-order" ${!product.available ? 'disabled' : ''}><span class="whatsapp-icon" aria-hidden="true"></span>${product.available ? 'Enquire on WhatsApp' : 'Currently unavailable'}</button><a class="button product-call" href="tel:+${escape(phone)}">Call ${escape(store.phoneDisplay || '+' + phone)}</a><p class="ordering-note">${store.whatsappNumber ? 'A conversation starts your order. Confirm price, stock, and delivery with us.' : 'WhatsApp ordering will be available once our contact number is added.'}</p><details><summary>The details</summary><ul>${product.details.map(detail => `<li>${escape(detail)}</li>`).join('')}</ul></details><details><summary>Looking after your pair</summary><p>${escape(product.care)}</p></details></div></div>`;
     const zoom = $('#gallery-main');
     zoom.addEventListener('click', () => { const active = zoom.classList.toggle('zoomed'); zoom.setAttribute('aria-pressed', String(active)); zoom.setAttribute('aria-label', active ? 'Zoom out product photo' : 'Zoom product photo'); });
     $$('[data-image]', productDialog).forEach(button => button.addEventListener('click', () => {
       const index = Number(button.dataset.image);
       $('#main-product-image').src = images[index];
-      $('#main-product-image').alt = `${product.name} — photo ${index + 1}`;
+      $('#main-product-image').alt = product.imageAlts?.[index] || `${product.name} — photo ${index + 1}`;
       $$('[data-image]', productDialog).forEach(item => item.setAttribute('aria-pressed', String(item === button)));
       zoom.classList.remove('zoomed'); zoom.setAttribute('aria-pressed', 'false'); zoom.setAttribute('aria-label', 'Zoom product photo');
     }));
@@ -69,7 +74,7 @@
     }));
     $('#product-order').addEventListener('click', () => {
       if (!product.available) return;
-      if (!selectedSize) { $('#size-error').textContent = 'Please choose your EU size first.'; $('[data-size]', productDialog)?.focus(); return; }
+      if (product.sizes.length && !selectedSize) { $('#size-error').textContent = 'Please choose your EU size first.'; $('[data-size]', productDialog)?.focus(); return; }
       contact(product, selectedSize);
     });
     productDialog.showModal();
@@ -89,8 +94,15 @@
   }
   function renderCatalog() {
     const query = state.query.trim().toLowerCase();
-    const visible = products.filter(p => (state.category === 'All shoes' || p.category === state.category) && `${p.name} ${p.category} ${p.color}`.toLowerCase().includes(query) && (!state.sizes.size || [...state.sizes].some(size => p.sizes.includes(size))) && p.price <= state.max && (!state.stock || p.available));
-    visible.sort((a, b) => state.sort === 'price-asc' ? a.price - b.price : state.sort === 'price-desc' ? b.price - a.price : state.sort === 'name' ? a.name.localeCompare(b.name) : Number(b.featured) - Number(a.featured));
+    const visible = products.filter(p => (state.category === 'All shoes' || p.category === state.category) && `${p.name} ${p.category} ${p.color}`.toLowerCase().includes(query) && (!state.sizes.size || [...state.sizes].some(size => p.sizes.includes(size))) && (!hasPrice(p) || p.price <= state.max) && (!state.stock || p.available));
+    visible.sort((a, b) => {
+      if (state.sort.startsWith('price-')) {
+        if (hasPrice(a) !== hasPrice(b)) return hasPrice(a) ? -1 : 1;
+        if (!hasPrice(a)) return 0;
+        return state.sort === 'price-asc' ? a.price - b.price : b.price - a.price;
+      }
+      return state.sort === 'name' ? a.name.localeCompare(b.name) : Number(b.featured) - Number(a.featured);
+    });
     $('#catalog-grid').innerHTML = visible.map(card).join('');
     $('#empty-state').hidden = visible.length > 0;
     $('#result-count').textContent = `${visible.length} ${visible.length === 1 ? 'pair' : 'pairs'} in your edit`;
@@ -106,6 +118,12 @@
     renderCatalog();
   }
   if ($('#catalog-grid')) {
+    if (!products.some(hasPrice)) {
+      $('#max-price').closest('fieldset').hidden = true;
+      $$('#sort option[value^="price-"]').forEach(option => option.remove());
+      if (state.sort.startsWith('price-')) state.sort = 'featured';
+      state.max = maxPrice;
+    }
     $('#category-tabs').innerHTML = categories.map(category => `<button data-category="${escape(category)}" aria-pressed="${category === state.category}">${escape(category)}</button>`).join('');
     $('#size-filter').innerHTML = allSizes.map(size => `<button data-filter-size="${size}" aria-label="Filter EU size ${size}" aria-pressed="false">${size}</button>`).join('');
     $('#max-price').max = maxPrice; $('#max-price').value = state.max; $('#price-limit').textContent = money(maxPrice);
@@ -122,12 +140,12 @@
 
   if ($('.edit-tabs')) {
     const editImage = (id, fallback) => products.find(product => product.id === id)?.image || fallback;
-    const edits = { everyday: { image: editImage('sand-court', $('#editorial-image').src), alt: 'Warm sand-toned sneakers', kicker: 'The everyday edit', title: 'Your next<br>go-to pair.', category: 'Sneakers' }, classics: { image: editImage('classic-oxford', $('.tile-bottom img').src), alt: 'Classic formal shoes', kicker: 'The classics', title: 'A timeless<br>kind of style.', category: 'Formals' }, statement: { image: editImage('red-runner', $('.tile-top img').src), alt: 'Statement sneakers', kicker: 'Make an entrance', title: 'A bold step.<br>All your own.', category: 'Sneakers' } };
+    const edits = { everyday: { image: editImage('womens-athletic-running-shoes', $('#editorial-image').src), alt: 'Women’s charcoal and black running shoes with pink accents', kicker: 'The active edit', title: 'Made for<br>your everyday.', product: 'womens-athletic-running-shoes', fit: 'contain' }, classics: { image: editImage('nike-athletic-shoes', $('.tile-bottom img').src), alt: 'Nike black athletic shoes with grey Swoosh detailing', kicker: 'The training edit', title: 'Ready for<br>your next move.', product: 'nike-athletic-shoes', fit: 'contain' }, statement: { image: editImage('brooks-running-shoes', $('.tile-top img').src), alt: 'Brooks lavender-grey running shoes', kicker: 'The running edit', title: 'A fresh step.<br>All your own.', product: 'brooks-running-shoes', fit: 'contain' } };
     const tabs = $$('[data-edit]');
     function selectTab(button) {
       const edit = edits[button.dataset.edit];
       tabs.forEach(tab => { tab.setAttribute('aria-selected', String(tab === button)); tab.tabIndex = tab === button ? 0 : -1; });
-      $('#editorial-image').src = edit.image; $('#editorial-image').alt = edit.alt; $('#editorial-kicker').textContent = edit.kicker; $('#editorial-title').innerHTML = edit.title; $('#edit-panel').href = `collection.html?category=${encodeURIComponent(edit.category)}`; $('#edit-panel').setAttribute('aria-labelledby', button.id);
+      $('#edit-panel').classList.toggle('editorial-contain', edit.fit === 'contain'); $('#editorial-image').src = edit.image; $('#editorial-image').alt = edit.alt; $('#editorial-kicker').textContent = edit.kicker; $('#editorial-title').innerHTML = edit.title; $('#edit-panel').href = `collection.html?product=${encodeURIComponent(edit.product)}`; $('#edit-panel').setAttribute('aria-labelledby', button.id);
     }
     tabs.forEach((button, index) => {
       button.addEventListener('click', () => selectTab(button));

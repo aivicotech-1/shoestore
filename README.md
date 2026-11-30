@@ -1,48 +1,51 @@
 # Atelia shoe store
 
-A responsive, two-page shoe catalog built with HTML, CSS, and vanilla JavaScript. All project work is in `E:\ShoeStore`. No dependency installation or build is needed.
+A responsive, two-page catalog built with HTML, CSS, and vanilla JavaScript in `E:\ShoeStore`. No dependencies or build step are required.
 
 ## Open the website
 
-Open `index.html` directly in your browser, or run from this folder:
+Open `index.html` in your browser, or run `node server.cjs` and visit http://127.0.0.1:4173. Stop the preview with Ctrl+C.
 
-```powershell
-node server.cjs
-```
+## Current inventory
 
-Then visit http://127.0.0.1:4173. Stop the preview with Ctrl+C.
+Only the seven supplied products are listed. All 25 uploaded product photos are kept in `assets/images/`. The original sample products and online shoe photos have been removed.
 
-## Pages and features
+| Product | Photos | Size on label |
+| --- | --- | --- |
+| Women's Athletic Running Shoes | 1–3 | EU 40.5 / UK 7 / US 9 |
+| Brooks Running Shoes | 4–7 | EU 39 / UK 6 / US 8 / 25 cm; medium (B) |
+| Reebok Liquifect Running Shoes | 8–11 | EU 39 / UK 6 / US 8.5 / 25.5 cm |
+| ASICS GEL-DS Trainer Running Shoes | 12–14 | EU 41.5 / US 9.5 / 26 cm |
+| FILA Athletic Shoes | 15–18 | US 8 / UK 5.5 / 25 cm; EU size not shown |
+| Nike Athletic Shoes | 19–21 | EU 42 / UK 7.5 / US 8.5 / 26.5 cm |
+| Under Armour Running Shoes | 22–25 | EU 40.5 / UK 6.5 / US 9 / 26 cm |
 
-- `index.html`: spatial closet-inspired hero, interactive editorial tabs, featured pairs, shopping guide, and contact controls.
-- `collection.html`: all shoes, category/search/EU size/price/availability filters, sorting, and empty-state reset. Filters are reflected in the URL.
-- Shoe details open in an accessible native dialog on either page. Includes photo zoom, thumbnail switching for multiple images, size selection, details, and a WhatsApp enquiry.
-- Keyboard support, Escape-to-close dialogs, responsive layouts, and reduced-motion support.
+Preserve exact filename casing: `3.PNG`, `11.PNG`, `14.PNG`, `18.PNG`, and `25.PNG` have uppercase extensions. `21.webp` is WebP; the other photos use `.png`.
 
-## Add your WhatsApp number
+## Contact and prices
 
-Edit the `store.whatsappNumber` value in `catalog.js`. Use your real number with country code, digits only. Leave it empty until ready. The website displays a contact-coming-soon dialog while no valid number is configured.
+The store uses **+92 346 8844448** for calls and WhatsApp. Edit `store.whatsappNumber` (digits only) and `store.phoneDisplay` in `catalog.js` to update it.
 
-Enquiry messages include the selected shoe, product ID, colour, EU size, and listed price. Publicly hosted previews also include a product link. Opening WhatsApp does not send a message automatically.
+Every current product has `price: null`, displaying “Call or message for price.” Price filtering and price sorting are hidden while there are no numeric prices. They return automatically when a product has a numeric price. Unpriced products remain visible across price ranges and sort after priced products when sorting by price.
 
-## Replace sample inventory
+WhatsApp enquiries include the product, colour, size, and a request for price. Publicly hosted pages include the product link. Opening WhatsApp does not send a message automatically.
 
-All six current shoes, prices, sizes, and availability are **demonstration data**, not verified stock. Currency currently defaults to PKR and can be changed using `store.currency` and `store.locale` in `catalog.js`.
+## Manage products
 
-For each product, edit its unique `id`, name, category, colour, price, sizes, availability, description, details, care, and images. Categories and size filters are generated automatically. Mark `featured: true` for home-page products. Set `store.demo: false` after replacing sample inventory to remove the demo notices.
+Edit `catalog.js`. Each product needs a unique `id`, name, category, colour, price, sizes, availability, description, details, care, and images. Set `featured: true` for home-page products. Categories and EU size filters are generated automatically.
 
-Put your photos inside `assets/images/` and use paths such as `assets/images/my-shoe-front.jpg`. Add as many real angles as you like to the product's `images` array. The sample gallery has one photo per product; additional thumbnails appear automatically when you add more.
+Use `sizes` only for confirmed EU sizes. If no EU size is provided, use `sizes: []` and `sizeLabel`, as in the FILA listing. These products can be enquired about without an EU selection and do not appear under a specific EU size filter.
 
-The hero's three edits reference the sample product IDs `sand-court`, `classic-oxford`, and `red-runner`, with fallback photos. Update the `edits` object in `app.js` and the static hero images in `index.html` when changing those styles.
+Add photos to `assets/images/` and list their paths in `images`, with matching `imageAlts`. Use `imageFit: 'contain'` to show the entire photo without cropping. The product dialog includes thumbnails and photo zoom.
 
-## Images and fonts
+The hero edits use the women's athletic shoes, Nike, and Brooks listings. Update `edits` in `app.js` and the static hero markup in `index.html` to change these.
 
-The image download was not approved during development. Demo photos therefore load from online Unsplash image URLs, and the closet background comes from the supplied Higgs/CloudFront reference. Google Fonts serves Fraunces and DM Sans, with local system fallbacks. The preview needs internet for those photos and fonts; all application code is local.
+## Design assets and hosting
 
-`download-assets.ps1` is an optional helper for downloading the sample image files if you later choose to do so. It does not change the website's image references. To use downloaded or your own photos, replace the URLs in `catalog.js`, `index.html`, and the `.room` background in `styles.css` with local paths.
+All shoe photos are local. The closet background still loads from the supplied online Higgs/CloudFront reference. Google Fonts serves Fraunces and DM Sans, with system-font fallbacks.
 
-No account system, payment processing, shopping cart, database, admin dashboard, or tracking is included. Stock is edited manually in the catalog file. Before accepting orders, replace sample inventory, add your WhatsApp number, and confirm currency and fulfillment details.
+On Vercel choose **Other**, leave build and install commands empty, and use `.` as the output directory. Include `assets/images/` when pushing to GitHub. No backend, database, payment processing, or admin dashboard is included.
 
 ## Validation
 
-Run `npm run check` for JavaScript syntax checks. The preview server requires Node.js but the website itself is plain static files and can be hosted on any static hosting service.
+Run `npm run check` for JavaScript syntax checks. The preview server needs Node.js; the website itself is plain static files.
